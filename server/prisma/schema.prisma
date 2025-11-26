@@ -1,0 +1,42 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Problem {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  persona     String   // BUYER | ENGINEER | BOTH
+  priority    String   @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  status      String   @default("NEW") // NEW | INVESTIGATING | RESOLVED | WONT_FIX
+  tags        String   @default("[]") // Store as JSON string for SQLite
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  themes      ProblemTheme[]
+}
+
+model Theme {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  description String?
+  color       String?
+  createdAt   DateTime  @default(now())
+  problems    ProblemTheme[]
+}
+
+model ProblemTheme {
+  problemId String
+  themeId   String
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  theme     Theme   @relation(fields: [themeId], references: [id], onDelete: Cascade)
+
+  @@id([problemId, themeId])
+}
